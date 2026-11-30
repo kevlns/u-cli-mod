@@ -40,7 +40,7 @@ Pipeline 命令全集见文末「Pipeline 工具清单」（适配版 `com.unity
 
 1. **首次对某工程执行 `exec` 前**，必须检查 `doctor` 的 `cli.state="valid"`、`pipeline.state="current"` 且 `pipeline.installed=true`。`doctor` 退出成功仅表示诊断完成，不代表工程已就绪；`pipeline.present=true` 也只表示包存在。`missing` 时先跑 `setup`；`outdated`/`invalid` 时先关闭目标 Editor，再通过 `pipeline install <project> --force` 备份并更新。升级 npm 包不会自动更新工程内适配包，不要直接 `exec`。
 2. **禁止在 `exec` 参数中传入任何 `--project-path` 变体**（`-projectPath`、`--project_path`、大小写混合、`=` 形式等）——目标工程由工具统一绑定，传入即报错是预期保护，不要尝试绕过。
-3. **运行中的 Unity Editor 是 校验失败时拒绝执行**：安装被阻止时引导用户先关闭目标工程的 Editor；除非用户显式要求，不得使用 `--allow-running-editor` 绕过。
+3. **安装前关闭目标工程的 Unity Editor**。安装被阻止时检查是否仍有 Editor 打开同一工程。
 4. **安装是事务式的**（staging → 校验 → 备份 → 替换 → 再校验 → receipt，失败自动回滚）：不要手动清理工程内 `Packages/com.unity.pipeline` 或 `Library/editor-pipeline-cli`。
 5. **版本路由是精确匹配**（`m_EditorVersion` + revision 同时一致），没有"就近版本"回退；工程版本不在路由表内时如实报告支持列表，不得猜测、不得改写 `ProjectVersion.txt`。
 6. `exec` 每次调用前都会重新校验 CLI 哈希（防篡改），属正常行为；校验失败按提示跑 `u-cli-mod cli install --force` 修复即可。

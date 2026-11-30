@@ -1,32 +1,31 @@
 <!-- Copyright © 2026 Vant <sl_kevln@163.com> -->
 
-# Vant Unity 工程工具
+# Vant · Unity CLI
 
 `@kevlns/u-cli-mod`
 
-## 功能
+## 简介
 
 按 Unity Editor 精确版本定位工具链，校验和安装 com.unity.pipeline，并执行工程命令。
 
-## 环境要求
+## 安装
 
 Node.js 20 及以上、Windows 10 及以上；支持的 Editor 版本与 revision 由 routes 命令提供。
-
-## 安装
 
 ```sh
 npm install -g @kevlns/u-cli-mod
 ```
 
-## 快速开始
+## 基本用法
 
 ```sh
 u-cli-mod routes
 u-cli-mod doctor <工程目录>
+u-cli-mod pipeline install <工程目录> --dry-run
 u-cli-mod setup <工程目录>
 ```
 
-## 使用说明
+## 功能
 
 ### 功能说明
 
@@ -36,7 +35,7 @@ Unity 工程自动化通常需要把「编辑器版本」与「CLI 工具链」�
 - **可验证下载** - Unity CLI 固定 SHA-256 + 文件大小 + Authenticode 签名主体与证书指纹；`com.unity.pipeline` 固定 SHA-256（主）+ SHA-1（交叉）
 - **确定性转换** - 在用户缓存中把 `com.unity.pipeline` 适配到 Unity 2022，输出与 `routes/expected-tree/*.json`（385 个文件）逐字节一致
 - **事务式安装** - staging → 校验 → 备份 → 替换 → 再校验 → receipt，任一步失败自动回滚；运行中的 Editor 校验失败时拒绝执行
-- **工程绑定** - `exec` 每次重新校验 CLI 哈希，并禁止任何 `--project-path` 变体覆盖目标工程
+- **工程绑定** - `exec` 每次重新校验 CLI 哈希，通过固定的工程路径连接目标 Editor
 
 ### 操作流程
 
@@ -66,10 +65,10 @@ u-cli-mod exec <project> -- command editor_status
 u-cli-mod exec <project> -- command get_scene_hierarchy
 u-cli-mod exec <project> -- command read_console --types error,warning --count 100
 
-# 长任务（run_tests）默认等待 5s 后让出控制权，任务继续在 Editor 内执行
-u-cli-mod exec <project> -- command run_tests --mode EditMode
-# 随后轮询结果
-u-cli-mod exec <project> -- command test_status
+# 全量测试异步启动，保留返回的 RunId
+u-cli-mod exec <project> -- command run_tests --mode EditMode --async_tests
+# 随后按原 RunId 轮询结果
+u-cli-mod exec <project> -- command test_status --run_id <RunId>
 # 需要同步拿到完整 Summary 时放宽等待上限（秒）
 u-cli-mod exec <project> --wait 120 -- command run_tests --mode EditMode --filter Game.AI.Tests
 
@@ -79,7 +78,7 @@ u-cli-mod cache clean
 
 `exec` 会把 `--project-path <工程>` 追加到 Unity CLI 参数末尾；传入任何形式的 `--project-path`（含 `-projectPath`、`--projectPath`、大小写混合）会直接报错。
 
-长任务（`run_tests`）默认只等待 5 秒：到点后任务仍在 Unity Editor 内继续执行，工具打印输出日志路径并立即返回（退出码 0）；结果用 `command test_status` 轮询，需要同步等待时用 `--wait <秒>`（`0` = 立即返回）。
+全量测试使用 `--async_tests`。启动成功后保存 `RunId`，再按同一 ID 查询直到 `completed` 并检查 Summary。无参数的 `test_status` 查看最近一次运行。小范围同步命令可用 `--wait <秒>` 调整本地等待时间（`0` 立即返回）。
 
 ### 工作原理
 
@@ -113,7 +112,9 @@ scripts/         pack-guard / preflight-runner / e2e-windows / test-package-inst
 .github/workflows/  hosted CI + self-hosted E2E
 ```
 
-## 开发与验证
+## 参考
+
+### 开发与验证
 
 ```sh
 npm ci
@@ -123,10 +124,10 @@ npm run test:package
 
 命令返回、结构校验、模拟测试与外部平台实际运行分别核验。发布版本和依赖以随包 `package.json` 为准。
 
-## 文档
+### 文档
 
 [Agent 调用规范](skills/unity/SKILL.md) · [文档规范](docs/documentation.md) · [自托管 Unity E2E Runner（本地准备指南）](docs/SELF_HOSTED_RUNNER.md)
 
-## 许可与版权
+## 版权与许可
 
 本工具采用 [LGPLv3 及 Vant 应用开发例外](LICENSE)。Copyright © 2026 Vant <sl_kevln@163.com>。Vant 为工具集品牌；Figma、Unity、Steam、微信及其组件归各自权利人所有，第三方组件适用各自许可。
