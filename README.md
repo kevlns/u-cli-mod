@@ -10,7 +10,7 @@
 
 ## 安装
 
-Node.js 20 及以上、Windows 10 及以上或 macOS；支持的 Editor 版本与 revision 由 routes 命令提供。
+需要 Node.js 20 及以上和 Windows 10 及以上或 macOS。用 `routes` 查看支持的 Unity Editor 版本和 revision。macOS 提供 Apple Silicon 与 Intel 的官方 CLI，并使用 Python 3 核对编辑器进程。自定义 Unity Hub 安装根目录可用 `UNITY_EDITORS_ROOT` 指定。
 
 ```sh
 npm install -g @kevlns/u-cli-mod

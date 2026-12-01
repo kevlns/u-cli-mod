@@ -10,4 +10,4 @@ description: "按 Unity Editor 精确版本定位工具链，校验和安装 com
 
 在 Vant 会话的 shell 中，示例里的 `v-cli` 代表插件入口：PowerShell 写作 `node "$env:DSH_VANT_CLI"`，sh 写作 `node "$DSH_VANT_CLI"`。后接 `unity` 和对应参数。完整参数与交付条件见[操作与边界](references/project.md)。
 
-macOS 使用与工程版本、revision 和本机架构匹配的官方 CLI。缓存位于 ~/Library/Caches/editor-pipeline-cli。通过 doctor 检查固定工具和 Pipeline；进程检查需要 Python 3，可使用 DSH 或 Homebrew 的解释器。Windows 继续校验 Authenticode，Mac 校验官方 SHA-256 和代码签名。
+macOS 使用与工程版本、revision 和本机架构匹配的官方 CLI，缓存位于 `~/Library/Caches/editor-pipeline-cli`。用 `doctor` 检查工具和 Pipeline。进程检查需要 Python 3，可使用 DSH 或 Homebrew 的解释器。自定义 Hub 安装根目录用 `UNITY_EDITORS_ROOT` 指定。工具在 Windows 校验 Authenticode，在 macOS 校验官方 SHA-256 和代码签名。
