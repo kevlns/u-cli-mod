@@ -9,3 +9,5 @@ description: "按 Unity Editor 精确版本定位工具链，校验和安装 com
 在指定 Unity 工程运行编译、测试或 Pipeline 命令时，把工程路径定到本次工区。已有可用实例直接执行；需要准备环境时用 `routes` 查看支持版本、`doctor <工程>` 核对安装、`setup <工程>` 配置适配器。全量测试用 `run_tests --async_tests`，保存原 `RunId` 并查询同一次运行的最终 Summary；编译结果按原 `runId` 查询。
 
 在 Vant 会话的 shell 中，示例里的 `v-cli` 代表插件入口：PowerShell 写作 `node "$env:DSH_VANT_CLI"`，sh 写作 `node "$DSH_VANT_CLI"`。后接 `unity` 和对应参数。完整参数与交付条件见[操作与边界](references/project.md)。
+
+macOS 使用与工程版本、revision 和本机架构匹配的官方 CLI。缓存位于 ~/Library/Caches/editor-pipeline-cli。通过 doctor 检查固定工具和 Pipeline；进程检查需要 Python 3，可使用 DSH 或 Homebrew 的解释器。Windows 继续校验 Authenticode，Mac 校验官方 SHA-256 和代码签名。

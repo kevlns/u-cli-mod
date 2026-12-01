@@ -5,11 +5,11 @@
   "bin": "u-cli-mod",
   "description": "按 Unity Editor 精确版本定位工具链，校验和安装 com.unity.pipeline，并执行工程命令。",
   "platforms": [
-    "win32"
+    "win32",
+    "darwin"
   ],
   "runtime": {
-    "node": ">=20",
-    "os": "win32"
+    "node": ">=20"
   },
   "environment": [
     {
@@ -18,11 +18,11 @@
     },
     {
       "name": "PATH",
-      "description": "必须能调用 powershell.exe；通过 Windows PowerShell 检查 Unity.exe 是否占用目标工程。"
+      "description": "Windows 使用 PowerShell 查询编辑器。macOS 使用系统进程信息与 Python 3 核对启动参数。"
     }
   ],
   "agent": {
-    "whenToUse": "用于 Windows 的 Unity 2022 工程诊断、精确版本路由、已校验工具下载、事务式安装及明确绑定工程的 Pipeline 调用。",
+    "whenToUse": "用于 Windows 与 macOS 的 Unity 2022 工程诊断、精确版本路由、已校验工具下载、事务式安装及明确绑定工程的 Pipeline 调用。",
     "globalOptions": [
       {
         "flags": "-V, --version",

@@ -10,7 +10,7 @@
 
 ## 安装
 
-Node.js 20 及以上、Windows 10 及以上；支持的 Editor 版本与 revision 由 routes 命令提供。
+Node.js 20 及以上、Windows 10 及以上或 macOS；支持的 Editor 版本与 revision 由 routes 命令提供。
 
 ```sh
 npm install -g @kevlns/u-cli-mod
@@ -29,10 +29,10 @@ u-cli-mod setup <工程目录>
 
 ### 功能说明
 
-Unity 工程自动化通常需要把「编辑器版本」与「CLI 工具链」精确锁定。u-cli-mod 让这件事在 Windows 上**可复现、可校验、可回滚**：
+Unity 工程自动化通常需要把「编辑器版本」与「CLI 工具链」精确锁定。u-cli-mod 让这件事在 Windows 和 macOS 上**可复现、可校验、可回滚**：
 
 - **精确版本路由** - 以 `m_EditorVersion` + revision 双重匹配定位路由，没有“就近版本”回退，版本不在路由表内时如实报告而非猜测
-- **可验证下载** - Unity CLI 固定 SHA-256 + 文件大小 + Authenticode 签名主体与证书指纹；`com.unity.pipeline` 固定 SHA-256（主）+ SHA-1（交叉）
+- **可验证下载** - Unity CLI 按平台匹配固定 SHA-256，Windows 另核对文件大小及 Authenticode 签名身份，macOS 校验代码签名；`com.unity.pipeline` 固定 SHA-256（主）+ SHA-1（交叉）
 - **确定性转换** - 在用户缓存中把 `com.unity.pipeline` 适配到 Unity 2022，输出与 `routes/expected-tree/*.json`（385 个文件）逐字节一致
 - **事务式安装** - staging → 校验 → 备份 → 替换 → 再校验 → receipt，任一步失败自动回滚；运行中的 Editor 校验失败时拒绝执行
 - **工程绑定** - `exec` 每次重新校验 CLI 哈希，通过固定的工程路径连接目标 Editor
@@ -48,7 +48,7 @@ u-cli-mod doctor <project>
 # 列出支持的 Editor 路由
 u-cli-mod routes
 
-# 下载固定版本 CLI（SHA-256 + Authenticode）
+# 下载固定版本 CLI（按当前平台验证完整性和签名）
 u-cli-mod cli install
 
 # 预览 Pipeline 安装（不写入）

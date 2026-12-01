@@ -133,9 +133,9 @@ describe('v-cli.plugin.json schema', () => {
     expect(manifest.command).toBe('unity');
     expect(manifest.bin).toBe('u-cli-mod');
     expect(manifest.description.length).toBeGreaterThan(0);
-    expect(manifest.platforms).toEqual(['win32']);
+    expect(manifest.platforms).toEqual(['win32','darwin']);
     expect(manifest.runtime.node).toBe('>=20');
-    expect(manifest.runtime.os).toBe('win32');
+    expect(manifest.runtime.os).toBeUndefined();
   });
 
   it('environment metadata is deterministic and non-empty', () => {

@@ -1,0 +1,12 @@
+{
+  "1.0.0-beta.2": {
+    "darwin-arm64": {
+      "url": "https://public-cdn.cloud.unity3d.com/hub/prod/cli/1.0.0-beta.2/unity-darwin-arm64",
+      "sha256": "e47f6dbd631e961345d7eff64f0c5f0571587a7a55077bafd13674e3c1f21030"
+    },
+    "darwin-x64": {
+      "url": "https://public-cdn.cloud.unity3d.com/hub/prod/cli/1.0.0-beta.2/unity-darwin-x64",
+      "sha256": "5bbfb4214c608c62d166570e31790a30ab072e5c028cac4fd7a75045d436f8ea"
+    }
+  }
+}

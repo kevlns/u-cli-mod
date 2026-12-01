@@ -1,6 +1,6 @@
 {
   "name": "@kevlns/u-cli-mod",
-  "version": "1.0.0",
+  "version": "1.0.1-macos.20261201.1",
   "description": "按 Unity Editor 精确版本定位工具链，校验和安装 com.unity.pipeline，并执行工程命令。",
   "private": false,
   "publishConfig": {
@@ -23,7 +23,8 @@
     "README.md",
     "LICENSE",
     "docs/",
-    "skills/"
+    "skills/",
+    "platform"
   ],
   "repository": {
     "type": "git",

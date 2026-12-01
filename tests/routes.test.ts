@@ -174,3 +174,15 @@ describe('routes', () => {
     expect(listEditorVersions(ctx.routesDir)).toEqual(['2022.3.62f3c1']);
   });
 });
+it('selects the exact Darwin binary for each architecture and preserves the Windows route', () => {
+  const version = '2022.3.62f3c1';
+  const arm = loadRoute(version, undefined, 'darwin', 'arm64');
+  const intel = loadRoute(version, undefined, 'darwin', 'x64');
+  const windows = loadRoute(version, undefined, 'win32', 'x64');
+  expect(new Set([arm.cli.sha256,intel.cli.sha256,windows.cli.sha256]).size).toBe(3);
+  expect(arm.cli.url).toMatch(/unity-darwin-arm64$/);
+  expect(intel.cli.url).toMatch(/unity-darwin-x64$/);
+  expect(windows.cli.signerThumbprint).toMatch(/^[A-F0-9]{40}$/);
+  expect(arm.pipeline).toEqual(windows.pipeline);
+  expect(() => loadRoute(version,undefined,'darwin','ia32')).toThrow();
+});

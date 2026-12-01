@@ -1,5 +1,7 @@
 // Copyright © 2026 Vant <sl_kevln@163.com>
-import { existsSync, rmSync, renameSync } from 'node:fs';
+import { chmodSync, existsSync, rmSync, renameSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { CliError } from './errors.js';
@@ -27,7 +29,13 @@ async function verifyCliFull(route: CliRoute, path: string): Promise<string> {
       `CLI SHA-256 不匹配。期望 ${route.sha256}，实际 ${hash}。请运行 "u-cli-mod cli install --force" 修复。`,
     );
   }
-  await verifyAuthenticode(path, route.signerSubjectContains, route.signerThumbprint);
+  if (route.target?.startsWith('darwin-')) {
+    await promisify(execFile)('/usr/bin/codesign', ['--verify', '--strict', path]);
+    chmodSync(path, 0o755);
+  } else {
+    if (!route.signerSubjectContains || !route.signerThumbprint) throw new CliError('路由缺少 Windows 签名身份。');
+    await verifyAuthenticode(path, route.signerSubjectContains, route.signerThumbprint);
+  }
   return hash;
 }
 

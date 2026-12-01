@@ -27,7 +27,7 @@ export function expectedTreePath(editorVersion: string): string {
 
 /** User-scoped cache; never inside node_modules/package dir. */
 export function cacheRoot(): string {
-  const base = process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local');
+  const base = process.platform === 'darwin' ? join(homedir(), 'Library', 'Caches') : process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local');
   return join(base, 'editor-pipeline-cli');
 }
 

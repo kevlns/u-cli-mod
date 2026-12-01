@@ -1,6 +1,6 @@
 // Copyright © 2026 Vant <sl_kevln@163.com>
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, openSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { readProjectInfo } from '../projectVersion.js';
@@ -212,9 +212,17 @@ async function runWithWaitBudget(
 ) {
   const logPath = execLogPath(projectPath, commandName);
   mkdirSync(dirname(logPath), { recursive: true });
-  const batchPath = detachedExecBatchPath(logPath);
-  writeFileSync(batchPath, `@${buildDetachedExecCommand(cliPath, args, logPath)}\r\n`);
-  const child = spawn('cmd.exe', ['/d', '/c', batchPath], { stdio: 'ignore', windowsHide: true });
+  let child: ChildProcess;
+  if (process.platform === 'darwin') {
+    const log = openSync(logPath, 'w', 0o600);
+    try {
+      child = spawn(cliPath, args, {detached:true, stdio:['ignore', log, log]});
+    } finally { closeSync(log); }
+  } else {
+    const batchPath = detachedExecBatchPath(logPath);
+    writeFileSync(batchPath, `@${buildDetachedExecCommand(cliPath, args, logPath)}\r\n`);
+    child = spawn('cmd.exe', ['/d', '/c', batchPath], { stdio: 'ignore', windowsHide: true });
+  }
   const spawnState: { error: Error | null } = { error: null };
   child.once('error', (error: Error) => {
     spawnState.error = error;

@@ -11,8 +11,9 @@ export interface CliRoute {
   url: string;
   sha256: string;
   expectedSize?: number;
-  signerSubjectContains: string;
-  signerThumbprint: string;
+  signerSubjectContains?: string;
+  signerThumbprint?: string;
+  target?: string;
 }
 
 export interface PipelineRoute {
@@ -44,7 +45,7 @@ export interface ExpectedTree {
   files: Record<string, string>;
 }
 
-export function loadRoute(editorVersion: string, dir = routesDir()): VersionRoute {
+export function loadRoute(editorVersion: string, dir = routesDir(), platform = process.platform, arch = process.arch): VersionRoute {
   if (!UNITY_EDITOR_VERSION_RE.test(editorVersion)) {
     throw new CliError(`Unity Editor 版本格式非法，拒绝路由查询：${editorVersion}`);
   }
@@ -65,12 +66,23 @@ export function loadRoute(editorVersion: string, dir = routesDir()): VersionRout
   if (route.editorVersion !== editorVersion) {
     throw new CliError(`路由文件名与内容不一致：${editorVersion} != ${route.editorVersion}`);
   }
+  if (platform === 'darwin') {
+    const target = platform + '-' + arch;
+    const assets: Record<string, {url:string; sha256:string}> = JSON.parse(
+      readFileSync(join(dir, 'cli-assets.json'), 'utf8')
+    )[route.cli.version] ?? {};
+    const asset = assets[target];
+    if (!asset || !/^[a-f0-9]{64}$/.test(asset.sha256)) throw new CliError('此架构没有已锁定的 Unity CLI：' + target);
+    route.cli = {version: route.cli.version, target, url: asset.url, sha256: asset.sha256};
+  }
   for (const [field, value] of [
     ['cli.version', route.cli?.version],
     ['cli.url', route.cli?.url],
     ['cli.sha256', route.cli?.sha256],
-    ['cli.signerSubjectContains', route.cli?.signerSubjectContains],
-    ['cli.signerThumbprint', route.cli?.signerThumbprint],
+    ...(platform === 'darwin' ? [] : [
+      ['cli.signerSubjectContains', route.cli?.signerSubjectContains],
+      ['cli.signerThumbprint', route.cli?.signerThumbprint],
+    ]),
     ['pipeline.packageName', route.pipeline?.packageName],
     ['pipeline.version', route.pipeline?.version],
     ['pipeline.url', route.pipeline?.url],

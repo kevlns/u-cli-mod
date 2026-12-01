@@ -25,6 +25,15 @@ export async function queryUnityProcesses(
   projectPath: string,
   { powershell = 'powershell.exe' }: { powershell?: string } = {},
 ): Promise<{ all: UnityProcessInfo[]; matching: UnityProcessInfo[] }> {
+  if (process.platform === 'darwin') {
+    const {macEditors,macLockInUse} = await import('./macos.js');
+    const rows = await macEditors();
+    const target = await import('node:fs/promises').then(fs => fs.realpath(projectPath));
+    const info = (row: typeof rows[number]) => ({processId:row.ProcessId, commandLine:row.Project});
+    const matching = rows.filter(row => row.Project === target).map(info);
+    if (!matching.length && await macLockInUse(target)) throw new CliError('目标 Unity 工程锁正在使用，尚不能核对编辑器身份。');
+    return {all:rows.map(info), matching};
+  }
   const script = String.raw`
 @(Get-CimInstance Win32_Process -Filter "Name = 'Unity.exe'" | Select-Object ProcessId, CommandLine) |
   ConvertTo-Json -Compress -Depth 3

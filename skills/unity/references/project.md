@@ -22,7 +22,7 @@ u-cli-mod setup <工程目录>
 
 ### 何时使用
 
-- Windows 主机上，需要按**精确 Unity Editor 版本**（版本号 + revision 双重匹配）对 Unity 工程执行：体检诊断、下载固定版本 Unity CLI、事务式安装适配版 `com.unity.pipeline`、执行 Unity Pipeline 命令。
+- Windows 或 macOS 主机上，需要按**精确 Unity Editor 版本**（版本号 + revision 双重匹配）对 Unity 工程执行：体检诊断、下载固定版本 Unity CLI、事务式安装适配版 `com.unity.pipeline`、执行 Unity Pipeline 命令。
 - 命令名 `unity`（经 v-cli 路由：`v-cli unity …`；直接安装时为 `u-cli-mod …`）。
 
 ### 核心命令速览

@@ -5,7 +5,7 @@ import { cliCacheDir, pipelineCacheDir, generatedDir } from './config.js';
 import type { CliRoute, PipelineRoute } from './routes.js';
 
 export function cliBinaryPath(route: CliRoute): string {
-  return join(cliCacheDir(), route.version, 'unity.exe');
+  return route.target ? join(cliCacheDir(), route.version, route.target, 'unity') : join(cliCacheDir(), route.version, 'unity.exe');
 }
 
 export function pipelineTgzPath(route: PipelineRoute): string {
