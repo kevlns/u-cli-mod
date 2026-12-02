@@ -1,9 +1,9 @@
 // Copyright © 2026 Vant <sl_kevln@163.com>
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { closeSync, openSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative } from 'node:path';
+import { closeSync, openSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { readProjectInfo } from '../projectVersion.js';
+import { assertSameUnityProject, readProjectInfo } from '../projectVersion.js';
 import { resolveRouteForProject } from '../routes.js';
 import { verifyCliBinary, ensureCliBinary } from '../ensure.js';
 import { cliBinaryPath } from '../paths.js';
@@ -150,20 +150,14 @@ export interface ExecOptions {
   waitSeconds?: number;
 }
 
-function verifyProject(expected: string, actual: unknown): void {
-  if (typeof actual === 'string' && isAbsolute(actual) && existsSync(actual) && existsSync(expected)
-      && relative(realpathSync(expected), realpathSync(actual)) === '') return;
-  throw new CliError(`unity-target-mismatch: 任务工区 ${expected}，收到目标 ${typeof actual === 'string' ? actual : '未知'}。`);
-}
-
 /** The editor_status payload reads Application.dataPath inside the selected editor. */
 export function verifyEditorTarget(expected: string, output: string): void {
   const envelope = JSON.parse(output);
   if (envelope?.success !== true || envelope.data?.success !== true)
     throw new CliError('Unity editor_status 未完成，无法核对目标工区。');
   const result = typeof envelope.data.result === 'string' ? JSON.parse(envelope.data.result) : envelope.data.result;
-  verifyProject(expected, envelope.data.target?.projectPath);
-  verifyProject(expected, result?.projectPath);
+  assertSameUnityProject(expected, envelope.data.target?.projectPath);
+  assertSameUnityProject(expected, result?.projectPath);
 }
 
 export async function runExec(
@@ -173,7 +167,6 @@ export async function runExec(
 ) {
   const project = readProjectInfo(projectPath);
   const expected = process.env.DSH_VANT_UNITY_PROJECT;
-  if (expected) verifyProject(expected, project.projectPath);
   const route = resolveRouteForProject(project);
 
   const override = findProjectPathOverride(cliArgs);

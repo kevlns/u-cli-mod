@@ -2,6 +2,17 @@
 import { describe, it, expect } from 'vitest';
 import { findProjectPathOverride, buildExecArgs, verifyEditorTarget } from '../src/commands/exec.js';
 import { dirname } from 'node:path';
+import { assertManagedUnityProject } from '../src/projectVersion.js';
+
+it('requires a repository selection before any managed editor operation and leaves standalone use free', () => {
+  const one=process.cwd(), two=dirname(one);
+  const candidates={DSH_VANT_UNITY_CANDIDATES:JSON.stringify([one,two])};
+  expect(()=>assertManagedUnityProject(one,candidates)).toThrow(/unity-target-selection-required.*vant_runtime/);
+  expect(()=>assertManagedUnityProject(two,{...candidates,DSH_VANT_UNITY_PROJECT:two})).toThrow(/unity-target-selection-required/);
+  expect(()=>assertManagedUnityProject(two,{DSH_VANT_UNITY_PROJECT:one})).toThrow(/unity-target-mismatch/);
+  expect(()=>assertManagedUnityProject(two,{DSH_VANT_UNITY_PROJECT:two})).not.toThrow();
+  expect(()=>assertManagedUnityProject(one,{})).not.toThrow();
+});
 
 it('requires both the routing envelope and the running editor to identify the task checkout', () => {
   const expected = process.cwd(), other = dirname(expected);

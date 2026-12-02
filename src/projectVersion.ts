@@ -1,5 +1,5 @@
 // Copyright © 2026 Vant <sl_kevln@163.com>
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { CliError } from './errors.js';
 
@@ -35,7 +35,24 @@ export function parseProjectVersion(content: string): { version: string; revisio
   };
 }
 
+export function assertSameUnityProject(expected: string, actual: unknown): void {
+  if (typeof actual === 'string' && isAbsolute(actual) && existsSync(actual) && existsSync(expected)
+      && relative(realpathSync(expected),realpathSync(actual)) === '') return;
+  throw Object.assign(new CliError(`unity-target-mismatch: 任务工区 ${expected}，收到目标 ${typeof actual === 'string' ? actual : '未知'}。`),
+    {code:'unity-target-mismatch'});
+}
+
+/** Validate host ownership before a CLI or SDK caller can change a project or start an Editor. */
+export function assertManagedUnityProject(project: string, env: NodeJS.ProcessEnv = process.env): void {
+  if (env.DSH_VANT_UNITY_CANDIDATES !== undefined) {
+    throw Object.assign(new CliError('unity-target-selection-required: 尚未绑定任务的 Unity 工区。用 vant_runtime 查看 skillWorkspaces，再传 repositoryId 选择目标；Bot Worker 可用 vant_worker_unity 的 repositoryId。'),
+      {code:'unity-target-selection-required'});
+  }
+  if (env.DSH_VANT_UNITY_PROJECT) assertSameUnityProject(env.DSH_VANT_UNITY_PROJECT,resolve(project));
+}
+
 export function readProjectInfo(projectPath: string): ProjectInfo {
+  assertManagedUnityProject(projectPath);
   // Normalize to an absolute, canonical path so the editor guard and --project-path
   // binding never compare a relative input against absolute process command lines.
   let resolved = resolve(projectPath);

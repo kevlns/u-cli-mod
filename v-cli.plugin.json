@@ -13,6 +13,10 @@
   },
   "environment": [
     {
+      "name": "DSH_VANT_UNITY_CANDIDATES",
+      "description": "宿主提供的待选择 Unity 检出目录 JSON 数组。项目操作需先在该会话绑定具体 repositoryId。"
+    },
+    {
       "name": "DSH_VANT_UNITY_PROJECT",
       "description": "宿主绑定的本次任务 Unity 检出。exec 先核对调用目录、Pipeline 路由及编辑器实际返回的工程目录。"
     },

@@ -1,7 +1,7 @@
 // Copyright © 2026 Vant <sl_kevln@163.com>
 export { buildProgram, main } from './cli.js';
 export { CliError } from './errors.js';
-export { parseProjectVersion, readProjectInfo } from './projectVersion.js';
+export { assertManagedUnityProject, parseProjectVersion, readProjectInfo } from './projectVersion.js';
 export type { ProjectInfo } from './projectVersion.js';
 export { loadRoute, listEditorVersions, resolveRouteForProject, loadExpectedTree } from './routes.js';
 export type { VersionRoute, CliRoute, PipelineRoute, ExpectedTree } from './routes.js';
