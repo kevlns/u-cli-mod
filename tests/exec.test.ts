@@ -1,6 +1,18 @@
 // Copyright © 2026 Vant <sl_kevln@163.com>
 import { describe, it, expect } from 'vitest';
-import { findProjectPathOverride, buildExecArgs } from '../src/commands/exec.js';
+import { findProjectPathOverride, buildExecArgs, verifyEditorTarget } from '../src/commands/exec.js';
+import { dirname } from 'node:path';
+
+it('requires both the routing envelope and the running editor to identify the task checkout', () => {
+  const expected = process.cwd(), other = dirname(expected);
+  const receipt = (route: string, editor?: string) => JSON.stringify({
+    success:true, data:{success:true,target:{projectPath:route},result:{projectPath:editor}},
+  });
+  expect(() => verifyEditorTarget(expected,receipt(expected,expected))).not.toThrow();
+  expect(() => verifyEditorTarget(expected,receipt(expected,other))).toThrow(/unity-target-mismatch/);
+  expect(() => verifyEditorTarget(expected,receipt(other,other))).toThrow(/unity-target-mismatch/);
+  expect(() => verifyEditorTarget(expected,receipt(expected))).toThrow(/未知/);
+});
 
 function detects(arg: string): void {
   expect(findProjectPathOverride([arg])).toBe(arg);

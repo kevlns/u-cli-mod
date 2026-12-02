@@ -13,6 +13,10 @@
   },
   "environment": [
     {
+      "name": "DSH_VANT_UNITY_PROJECT",
+      "description": "宿主绑定的本次任务 Unity 检出。exec 先核对调用目录、Pipeline 路由及编辑器实际返回的工程目录。"
+    },
+    {
       "name": "LOCALAPPDATA",
       "description": "Windows 用户缓存位于 %LOCALAPPDATA%/editor-pipeline-cli；未设置时使用用户 AppData/Local。工程回执、备份和暂存位于 <project>/Library/editor-pipeline-cli。"
     },
