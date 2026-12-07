@@ -9,6 +9,7 @@ export interface UnityProcessInfo {
   processId: number;
   commandLine: string | null;
   executablePath?: string;
+  started?: string;
 }
 
 export interface EditorGuardResult {
@@ -36,7 +37,8 @@ export async function queryUnityProcesses(
     return {all:rows.map(info), matching};
   }
   const script = String.raw`
-@(Get-CimInstance Win32_Process -Filter "Name = 'Unity.exe'" | Select-Object ProcessId, CommandLine, ExecutablePath) |
+$ErrorActionPreference = 'Stop'
+@(Get-CimInstance Win32_Process -Filter "Name = 'Unity.exe'" | Select-Object ProcessId, CommandLine, ExecutablePath, @{Name='Started';Expression={$_.CreationDate.ToUniversalTime().Ticks.ToString()}}) |
   ConvertTo-Json -Compress -Depth 3
 `;
   let stdout: string;
@@ -59,6 +61,7 @@ export async function queryUnityProcesses(
       const parsed = JSON.parse(stdout);
       processes = (Array.isArray(parsed) ? parsed : [parsed]).map((p) => ({
         processId: Number(p.ProcessId),
+        started: p.Started,
         ...(typeof p.ExecutablePath === 'string' && {executablePath:p.ExecutablePath}),
         commandLine: typeof p.CommandLine === 'string' ? p.CommandLine : null,
       }));

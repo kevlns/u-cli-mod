@@ -74,27 +74,6 @@ export async function withMacEditorLock<T>(project: string, action: () => Promis
   }
 }
 
-export async function resolveMacEditor(version: string, explicit?: string, env = process.env): Promise<string> {
-  if (!/^\d+\.\d+\.\d+[abfp]\d+(?:c\d+)?$/.test(version)) throw Error('Unity Editor 版本无效。');
-  const roots: string[] = [];
-  if (env.UNITY_EDITORS_ROOT) roots.push(env.UNITY_EDITORS_ROOT);
-  if (!explicit) {
-    const secondary = join(homedir(), 'Library/Application Support/UnityHub/secondaryInstallPath.json');
-    try {
-      const value: unknown = JSON.parse(await readFile(secondary, 'utf8'));
-      if (typeof value === 'string' && isAbsolute(value)) roots.push(value);
-    } catch (error) { if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
-  }
-  roots.push('/Applications/Unity/Hub/Editor');
-  for (const path of explicit ? [explicit] : roots.filter(isAbsolute).map(dir => join(dir, version, 'Unity.app'))) {
-    const binary = path.endsWith('.app') ? join(path, 'Contents/MacOS/Unity') : path;
-    if (!isAbsolute(binary) || !binary.endsWith('/Contents/MacOS/Unity')) continue;
-    try { await access(binary, constants.X_OK); return await realpath(binary); }
-    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
-  }
-  throw Error('没有找到对应版本的 Unity.app：' + version);
-}
-
 export async function verifyMacEditor(binary: string, version: string, revision?: string): Promise<void> {
   if (!binary.endsWith('/Contents/MacOS/Unity') || !isAbsolute(binary)) throw Error('Unity Editor 可执行文件位置无效。');
   const bundle = dirname(dirname(dirname(binary)));

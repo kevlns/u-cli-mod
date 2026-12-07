@@ -21,7 +21,7 @@ async function fingerprint(binary: string) {
   return [file.dev, file.ino, file.size, file.mtimeNs, file.ctimeNs].join(':');
 }
 
-async function verify(binary: string, version: string, revision: string) {
+export async function verifyEditorBinary(binary: string, version: string, revision: string) {
   if (process.platform === 'darwin') return verifyMacEditor(binary, version, revision);
   const script = '$i = (Get-Item -LiteralPath $env:VANT_VERIFY_EDITOR -ErrorAction Stop).VersionInfo; $i | Select-Object ProductName,ProductVersion | ConvertTo-Json -Compress';
   const { stdout } = await run('powershell.exe', ['-NoProfile','-NonInteractive','-Command',script],
@@ -38,7 +38,7 @@ async function configuredPaths(version: string) {
   const hub = mac ? join(homedir(), 'Library/Application Support/UnityHub') : join(appData, 'UnityHub');
   const roots = [process.env.UNITY_EDITORS_ROOT];
   try {
-    const secondary = JSON.parse(await readFile(join(hub, 'secondaryInstallPath.json'), 'utf8'));
+    const secondary = JSON.parse((await readFile(join(hub, 'secondaryInstallPath.json'), 'utf8')).replace(/^\uFEFF/, ''));
     if (typeof secondary === 'string') roots.push(secondary);
   } catch (error) {
     if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
@@ -75,7 +75,7 @@ export async function locateEditor(project: ProjectInfo, cli: string, explicit?:
         if (seen.has(binary)) continue;
         seen.add(binary);
         identity = await fingerprint(binary);
-        await verify(binary, editorVersion, revision!);
+        await verifyEditorBinary(binary, editorVersion, revision!);
         if (identity !== await fingerprint(binary)) throw Error('Editor changed during verification');
       } catch (error) {
         last = String(error);

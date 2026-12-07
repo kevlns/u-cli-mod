@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { locateEditor } from '../editorInstallation.js';
-import { macLockInUse, withMacEditorLock } from '../macos.js';
+import { macEditors, macLockInUse, withMacEditorLock } from '../macos.js';
 import { assertSameUnityProject, readProjectInfo } from '../projectVersion.js';
 import { queryUnityProcesses } from '../unityGuard.js';
 import { runDoctor } from './doctor.js';
@@ -35,13 +35,32 @@ export function exactWindowsEditor(commandLine: string, project: string) {
   catch { return false; }
 }
 
-async function projectLocked(project: string) {
+export async function projectEditors(project: string) {
+  if (process.platform === 'darwin') return macEditors(project);
+  const {all} = await queryUnityProcesses(project);
+  return all.filter(row => exactWindowsEditor(row.commandLine || '', project))
+    .map(row => ({ProcessId:row.processId, ExecutablePath:row.executablePath, Started:row.started}));
+}
+
+// The lease owner supplies its log and marker for crash recovery. It holds the same
+// project lock as editor open and persists its lease before the process is started.
+export async function launchEditorProcess(binary: string, project: string, mode: EditorMode, log: string, leaseId?: string) {
+  const flags = mode === 'batch' ? ['-batchmode','-automated'] : mode === 'automated' ? ['-automated'] : [];
+  const args = ['-projectPath', project, ...flags, '-logFile', log];
+  if (leaseId) args.push('-vantLease=' + leaseId);
+  const child = spawn(binary, args, {cwd:project, detached:true, stdio:'ignore'});
+  await once(child, 'spawn');
+  child.unref();
+  return child.pid!;
+}
+
+export async function projectLocked(project: string) {
   if (process.platform === 'darwin') return macLockInUse(project);
   try { await (await open(join(project, 'Temp/UnityLockfile'), 'r')).close(); return false; }
   catch (error) { return (error as NodeJS.ErrnoException).code !== 'ENOENT'; }
 }
 
-async function withLaunchLock<T>(project: string, action: () => Promise<T>) {
+export async function withLaunchLock<T>(project: string, action: () => Promise<T>) {
   if (process.platform === 'darwin') return withMacEditorLock(project, action);
   const key = createHash('sha256').update(project.toLowerCase()).digest('hex');
   const server = createServer(socket => socket.destroy());
@@ -92,25 +111,17 @@ export async function openEditor(path: string, mode: EditorMode, options: {edito
   return withLaunchLock(root, async () => {
     const doctor = await runDoctor(root, {allowRunningEditor:true});
     if (doctor.cli.state !== 'valid' || !doctor.pipeline.installed) throw Error('editor-pipeline-not-ready: run v-cli unity doctor ' + root);
-    const processes = await queryUnityProcesses(root);
-    const owners = process.platform === 'darwin' ? processes.matching :
-      processes.all.filter(p => exactWindowsEditor(p.commandLine || '', root));
+    const owners = await projectEditors(root);
     if (owners.length > 1) throw Error('ambiguous-editor: ' + root);
-    const installation = await locateEditor(project, doctor.cli.path, options.editor, owners[0]?.executablePath);
-    let pid = owners[0]?.processId;
+    const installation = await locateEditor(project, doctor.cli.path, options.editor, owners[0]?.ExecutablePath);
+    let pid = owners[0]?.ProcessId;
     const reused = pid !== undefined;
     let log: string | undefined;
     if (!pid) {
       if (await projectLocked(root)) throw Error('editor-project-locked: ' + root);
       log = join(root, '.vant/tmp/unity', 'editor-' + Date.now() + '.log');
       await mkdir(dirname(log), {recursive:true});
-      const flags = mode === 'batch' ? ['-batchmode','-automated'] : mode === 'automated' ? ['-automated'] : [];
-      const child = spawn(installation.binary, ['-projectPath',root,...flags,'-logFile',log], {
-        cwd:dirname(installation.binary), detached:true, stdio:'ignore',
-      });
-      await once(child,'spawn');
-      pid = child.pid!;
-      child.unref();
+      pid = await launchEditorProcess(installation.binary, root, mode, log);
     }
     const deadline = Date.now() + wait * 1000;
     let last = 'waiting for Unity Pipeline';

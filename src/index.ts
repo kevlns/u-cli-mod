@@ -11,3 +11,5 @@ export { verifyAuthenticode } from './authenticode.js';
 export { ensureCliBinary, ensurePipelineSource, verifyCliBinary } from './ensure.js';
 export { installPipeline } from './installer.js';
 export { queryUnityProcesses, guardNoRunningEditor } from './unityGuard.js';
+export { locateEditor, verifyEditorBinary } from './editorInstallation.js';
+export { openEditor, projectEditors, projectLocked, withLaunchLock, launchEditorProcess } from './commands/editorOpen.js';
