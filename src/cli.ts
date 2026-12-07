@@ -2,6 +2,7 @@
 // Copyright © 2026 Vant <sl_kevln@163.com>
 import { Command } from 'commander';
 import { CliError } from './errors.js';
+import { openEditor, type EditorMode } from './commands/editorOpen.js';
 import { runDoctor } from './commands/doctor.js';
 import { runRoutes } from './commands/routesCmd.js';
 import { runCliInstall } from './commands/cliInstall.js';
@@ -128,6 +129,22 @@ export function buildProgram(): Command {
         );
       },
     );
+
+  program.command('editor').command('open <project>')
+    .description('按指定模式打开工程并核验 Unity Pipeline 连通性')
+    .requiredOption('--mode <mode>', '启动模式 interactive、automated 或 batch')
+    .option('--editor <path>', '指定 Unity 可执行文件或 macOS 应用的绝对路径')
+    .option('--wait-seconds <seconds>', '等待编辑器握手的秒数（1 到 600，默认 120）')
+    .action(async (project: string, opts: { mode: EditorMode; editor?: string; waitSeconds?: string }) => {
+      try {
+        printJson(await openEditor(project, opts.mode, {editor:opts.editor, waitSeconds:opts.waitSeconds === undefined ? undefined : Number(opts.waitSeconds)}));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const details = error as {code?: string; pid?: number; actualMode?: EditorMode; log?: string};
+        printJson({ status:'blocked', code:details.code, message, pid:details.pid, actualMode:details.actualMode, log:details.log });
+        throw error;
+      }
+    });
 
   const execCmd = program
     .command('exec <project>')

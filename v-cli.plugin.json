@@ -295,6 +295,46 @@
           "只清理 %LOCALAPPDATA%/editor-pipeline-cli 缓存根下的目录。",
           "默认只清理生成包和 Pipeline 下载；未指定 --all 时保留 CLI 缓存与日志。"
         ]
+      },
+      {
+        "path": [
+          "editor",
+          "open"
+        ],
+        "usage": "u-cli-mod editor open <project> [options]",
+        "description": "按指定模式打开工程并核验 Unity Pipeline 连通性",
+        "arguments": [
+          {
+            "name": "project",
+            "required": true,
+            "description": "Unity 工程路径，必须包含 ProjectSettings/ProjectVersion.txt。"
+          }
+        ],
+        "options": [
+          {
+            "flags": "--mode <mode>",
+            "description": "启动模式 interactive、automated 或 batch"
+          },
+          {
+            "flags": "--editor <path>",
+            "description": "指定 Unity 可执行文件或 macOS 应用的绝对路径"
+          },
+          {
+            "flags": "--wait-seconds <seconds>",
+            "description": "等待编辑器握手的秒数（1 到 600，默认 120）"
+          }
+        ],
+        "output": {
+          "format": "json",
+          "description": "返回 ready、connected、编辑器身份、模式、是否复用及安装查找耗时。"
+        },
+        "exitCodes": {
+          "0": "握手成功。",
+          "1": "版本、模式、工程占用或连通性检查失败。"
+        },
+        "safety": [
+          "模式冲突保留当前实例。仅握手查询，不切换场景或 Play Mode。"
+        ]
       }
     ],
     "pipelineCommands": [

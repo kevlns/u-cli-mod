@@ -27,6 +27,10 @@ u-cli-mod setup <工程目录>
 
 ## 功能
 
+### 启动 Unity 编辑器
+
+运行 `v-cli unity editor open "<Unity 工程路径>" --mode automated`。模式可选 interactive（人工桌面）、automated（自动化桌面）或 batch（后台）。工具按工程精确版本查找 Editor，核验 Pipeline 返回的工程、PID、版本和实际模式后返回 ready。相同实例会复用，模式冲突时返回占用实例。installation.source 和 installation.elapsedMs 给出查找来源和耗时。--editor 可指定安装位置，--wait-seconds 可调整握手等待时间。
+
 ### 功能说明
 
 Unity 工程自动化通常需要把「编辑器版本」与「CLI 工具链」精确锁定。u-cli-mod 让这件事在 Windows 和 macOS 上**可复现、可校验、可回滚**：

@@ -2,6 +2,10 @@
 
 # Vant Unity 工程工具 Agent 规范
 
+## 启动 Unity 编辑器
+
+运行 `v-cli unity editor open "<Unity 工程路径>" --mode automated`。模式可选 interactive（人工桌面）、automated（自动化桌面）或 batch（后台）。工具按工程精确版本查找 Editor，核验 Pipeline 返回的工程、PID、版本和实际模式后返回 ready。相同实例会复用，模式冲突时返回占用实例。installation.source 和 installation.elapsedMs 给出查找来源和耗时。--editor 可指定安装位置，--wait-seconds 可调整握手等待时间。
+
 ## 定位
 
 按 Unity Editor 精确版本定位工具链，校验和安装 com.unity.pipeline，并执行工程命令。

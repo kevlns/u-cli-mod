@@ -28,3 +28,18 @@ jobs:
           $forbidden = @('*.exe','*.dll','*.tgz','*.pdb','*.cs','*.unity','*.asmdef','*.prefab','*.asset')
           $hits = Get-ChildItem -Recurse -Force | Where-Object { $_.FullName -notlike '*\node_modules\*' -and $_.FullName -notlike '*\.git\*' } | Where-Object { $n = $_.Name.ToLower(); $forbidden | Where-Object { $n -like $_ } }
           if ($hits) { $hits.FullName; throw 'forbidden artifacts present' }
+  mac-editor-open:
+    name: editor-open (${{ matrix.runner }})
+    strategy:
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx --no-install vitest run tests/editor-*.test.ts tests/vcli-manifest.test.ts
